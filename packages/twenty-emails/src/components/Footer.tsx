@@ -2,6 +2,9 @@ import { type I18n } from '@lingui/core';
 import { Column, Container, Row } from 'react-email';
 import { Link } from 'src/components/Link';
 import { ShadowText } from 'src/components/ShadowText';
+import { getEmailBranding } from 'src/utils/branding';
+import { DEFAULT_BRANDING } from 'twenty-shared/branding';
+import { isDefined } from 'twenty-shared/utils';
 
 const footerContainerStyle = {
   marginTop: '12px',
@@ -12,6 +15,23 @@ type FooterProps = {
 };
 
 export const Footer = ({ i18n }: FooterProps) => {
+  const branding = getEmailBranding();
+
+  // Twenty's own links and company address do not belong in a rebranded email.
+  if (branding.name !== DEFAULT_BRANDING.name) {
+    return (
+      <Container style={footerContainerStyle}>
+        <ShadowText>
+          {isDefined(branding.websiteUrl) ? (
+            <Link href={branding.websiteUrl} value={branding.name} />
+          ) : (
+            branding.name
+          )}
+        </ShadowText>
+      </Container>
+    );
+  }
+
   return (
     <Container style={footerContainerStyle}>
       <Row>

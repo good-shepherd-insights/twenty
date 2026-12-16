@@ -18,6 +18,8 @@
         "{projectRoot}/application/dist",
         "{projectRoot}/application-runtime/package.json",
         "{projectRoot}/application-runtime/dist",
+        "{projectRoot}/branding/package.json",
+        "{projectRoot}/branding/dist",
         "{projectRoot}/conditional-evaluation/package.json",
         "{projectRoot}/conditional-evaluation/dist",
         "{projectRoot}/constants/package.json",

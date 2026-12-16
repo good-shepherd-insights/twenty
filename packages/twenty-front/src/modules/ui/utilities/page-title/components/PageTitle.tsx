@@ -1,5 +1,7 @@
 import { Helmet } from '@dr.pogodin/react-helmet';
+import { formatBrandedPageTitle } from 'twenty-shared/branding';
 
+import { getBranding } from '@/branding/utils/getBranding';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 
 type PageTitleProps = {
@@ -15,7 +17,7 @@ export const PageTitle = (props: PageTitleProps) => {
 
   return (
     <Helmet>
-      <title>{props.title}</title>
+      <title>{formatBrandedPageTitle(props.title, getBranding())}</title>
     </Helmet>
   );
 };

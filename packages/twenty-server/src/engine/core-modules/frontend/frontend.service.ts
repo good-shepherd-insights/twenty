@@ -6,6 +6,7 @@ import { Readable } from 'stream';
 import { type ReadableStream } from 'stream/web';
 
 import { type NextFunction, type Request, type Response } from 'express';
+import { type Branding, resolveBrandingFromEnv } from 'twenty-shared/branding';
 import { type IframeMediaPermission } from 'twenty-shared/types';
 import { isDefined, normalizeIframeOrigin } from 'twenty-shared/utils';
 
@@ -33,6 +34,8 @@ export class FrontendService {
   private readonly logger = new Logger(FrontendService.name);
   private readonly template: string | undefined;
   private readonly indexUrl: string | undefined;
+  // Per deployment, from BRANDING_* env vars (see BRANDING.md at the repo root).
+  readonly branding: Branding = resolveBrandingFromEnv(process.env);
 
   constructor(
     private readonly clientConfigService: ClientConfigService,
@@ -224,6 +227,9 @@ export class FrontendService {
           template,
           clientConfig,
           iframeMediaPermissions,
+          branding: this.branding,
+          origin,
+          path: request.path,
         }),
       );
     } catch (error) {
@@ -231,7 +237,7 @@ export class FrontendService {
       response
         .status(503)
         .type('text')
-        .send('Unable to load Twenty. Please try again.');
+        .send(`Unable to load ${this.branding.name}. Please try again.`);
     }
   }
 }

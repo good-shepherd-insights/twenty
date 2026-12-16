@@ -96,6 +96,14 @@
       },
       "require": "./dist/application-runtime/index.cjs"
     },
+    "./branding": {
+      "types": "./dist/branding/index.d.ts",
+      "import": {
+        "development": "./dist/dev/branding/index.mjs",
+        "default": "./dist/branding/index.mjs"
+      },
+      "require": "./dist/branding/index.cjs"
+    },
     "./conditional-evaluation": {
       "types": "./dist/conditional-evaluation/index.d.ts",
       "import": {
@@ -246,6 +254,7 @@
     "ai",
     "application",
     "application-runtime",
+    "branding",
     "conditional-evaluation",
     "constants",
     "database-events",
@@ -275,6 +284,9 @@
       ],
       "application-runtime": [
         "dist/application-runtime/index.d.ts"
+      ],
+      "branding": [
+        "dist/branding/index.d.ts"
       ],
       "conditional-evaluation": [
         "dist/conditional-evaluation/index.d.ts"
