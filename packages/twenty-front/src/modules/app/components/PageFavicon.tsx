@@ -1,7 +1,7 @@
 import { PageFaviconAttentionDotEffect } from '@/app/effect-components/PageFaviconAttentionDotEffect';
 import { type FaviconWithAttentionDot } from '@/app/types/FaviconWithAttentionDot';
 import { workspacePublicDataState } from '@/auth/states/workspacePublicDataState';
-import { DEFAULT_WORKSPACE_LOGO } from '@/ui/navigation/navigation-drawer/constants/DefaultWorkspaceLogo';
+import { getBranding } from '@/branding/utils/getBranding';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -22,8 +22,8 @@ export const PageFavicon = ({ attentionDotColor }: PageFaviconProps) => {
     ? (getImageAbsoluteURI({
         imageUrl: workspacePublicData.logo,
         baseUrl: REACT_APP_SERVER_BASE_URL,
-      }) ?? DEFAULT_WORKSPACE_LOGO)
-    : DEFAULT_WORKSPACE_LOGO;
+      }) ?? getBranding().faviconUrl)
+    : getBranding().faviconUrl;
 
   const isFaviconWithAttentionDotCurrent =
     isDefined(attentionDotColor) &&

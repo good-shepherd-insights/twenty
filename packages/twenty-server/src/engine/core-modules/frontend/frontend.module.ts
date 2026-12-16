@@ -13,6 +13,7 @@ import { ClientConfigModule } from 'src/engine/core-modules/client-config/client
 import { WorkspaceDomainsModule } from 'src/engine/core-modules/domain/workspace-domains/workspace-domains.module';
 import { DOCUMENT_CONTENT_SECURITY_POLICY_DIRECTIVES } from 'src/engine/core-modules/frontend/constants/document-content-security-policy-directives.constant';
 import { FrontendService } from 'src/engine/core-modules/frontend/frontend.service';
+import { buildWebManifest } from 'src/engine/core-modules/frontend/utils/build-web-manifest.util';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 
 @Module({
@@ -55,6 +56,17 @@ export class FrontendModule implements OnModuleInit {
     adapter.use((request: Request, response: Response, next: NextFunction) => {
       if (request.path === '/index.html') {
         next();
+
+        return;
+      }
+
+      if (request.path === '/manifest.json') {
+        response
+          .type('application/manifest+json')
+          .setHeader('Cache-Control', 'no-cache')
+          .send(
+            JSON.stringify(buildWebManifest(this.frontendService.branding)),
+          );
 
         return;
       }

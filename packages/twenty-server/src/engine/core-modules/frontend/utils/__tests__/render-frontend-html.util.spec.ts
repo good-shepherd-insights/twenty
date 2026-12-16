@@ -1,7 +1,18 @@
+import {
+  DEFAULT_BRANDING,
+  resolveBrandingFromEnv,
+} from 'twenty-shared/branding';
+
 import { renderFrontendHtml } from 'src/engine/core-modules/frontend/utils/render-frontend-html.util';
 
 const TEMPLATE =
-  '<html><head><!-- BEGIN: Twenty Config --><script>window._env_ = { stale: true };</script><!-- END: Twenty Config --></head><body></body></html>';
+  '<html><head><!-- BEGIN: Twenty Branding --><title>Twenty</title><!-- END: Twenty Branding --><!-- BEGIN: Twenty Config --><script>window._env_ = { stale: true };</script><!-- END: Twenty Config --></head><body></body></html>';
+
+const PAGE = {
+  branding: DEFAULT_BRANDING,
+  origin: 'https://crm.acme.test',
+  path: '/objects/people',
+};
 
 const getBootstrapContent = ({
   html,
@@ -21,6 +32,7 @@ describe('renderFrontendHtml', () => {
     const html = renderFrontendHtml({
       template: TEMPLATE,
       clientConfig: {},
+      ...PAGE,
       iframeMediaPermissions: [
         {
           origin: 'https://phone.example.com',
@@ -49,6 +61,7 @@ describe('renderFrontendHtml', () => {
     const html = renderFrontendHtml({
       template: TEMPLATE,
       clientConfig: {},
+      ...PAGE,
       iframeMediaPermissions: [
         {
           origin: '</script><script>alert(1)</script>',
@@ -65,5 +78,35 @@ describe('renderFrontendHtml', () => {
         elementId: 'twenty-iframe-media-permissions',
       }),
     ).toContain('\\u003c/script\\u003e');
+  });
+
+  it('replaces the branding block with escaped, absolute meta tags', () => {
+    const branding = resolveBrandingFromEnv({
+      BRANDING_NAME: 'Acme "CRM" <b>',
+      BRANDING_SOCIAL_IMAGE_URL: '/branding/og.png',
+      BRANDING_TWITTER_SITE: '@acme',
+    });
+    const html = renderFrontendHtml({
+      template: TEMPLATE,
+      clientConfig: {},
+      iframeMediaPermissions: [],
+      ...PAGE,
+      branding,
+    });
+
+    expect(html).not.toContain('<title>Twenty</title>');
+    expect(html).toContain('<title>Acme &quot;CRM&quot; &lt;b&gt;</title>');
+    expect(html).toContain(
+      '<meta property="og:image" content="https://crm.acme.test/branding/og.png" />',
+    );
+    expect(html).toContain(
+      '<link rel="canonical" href="https://crm.acme.test/objects/people" />',
+    );
+    expect(html).toContain('<meta name="twitter:site" content="@acme" />');
+    expect(
+      JSON.parse(
+        getBootstrapContent({ html, elementId: 'twenty-branding' }) ?? '',
+      ).name,
+    ).toBe('Acme "CRM" <b>');
   });
 });
