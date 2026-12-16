@@ -1,7 +1,7 @@
 import { MessageChannelVisibility } from 'twenty-shared/types';
 
 import { buildChannelVisibilityObjectRecordsPermissions } from 'src/engine/permissions/channel-visibility/utils/build-channel-visibility-object-records-permissions.util';
-import { type WorkspaceMemberIndividualRolePrincipal } from 'src/engine/permissions/workspace-member-individual-role/types/workspace-member-individual-role.type';
+import { type BaseAccessRolePrincipal } from 'src/engine/permissions/principal-base-access-role/types/principal-base-access-role.type';
 
 const buildChannel = ({
   id,
@@ -33,11 +33,14 @@ const channels = [
     ownerUserWorkspaceId: 'bob',
     visibility: MessageChannelVisibility.SHARE_EVERYTHING,
   }),
+  buildChannel({
+    id: 'c4',
+    ownerUserWorkspaceId: 'jane',
+    visibility: MessageChannelVisibility.NONE,
+  }),
 ];
 
-const findReadableChannelIds = (
-  principal: WorkspaceMemberIndividualRolePrincipal,
-) =>
+const findReadableChannelIds = (principal: BaseAccessRolePrincipal) =>
   (
     buildChannelVisibilityObjectRecordsPermissions({
       principal,
@@ -64,8 +67,17 @@ describe('buildChannelVisibilityObjectRecordsPermissions', () => {
       }),
     ).toEqual([
       { unreadableFields: [], channelIds: ['c2'] },
-      { unreadableFields: [], channelIds: ['c1', 'c3'] },
+      { unreadableFields: [], channelIds: ['c1', 'c3', 'c4'] },
     ]);
+  });
+
+  it('should give another member nothing on a channel that shares nothing', () => {
+    expect(
+      findReadableChannelIds({
+        type: 'userWorkspace',
+        userWorkspaceId: 'bob',
+      }).flatMap(({ channelIds }) => channelIds),
+    ).not.toContain('c4');
   });
 
   it('should give another member what each channel shares, with no rule for an empty level', () => {

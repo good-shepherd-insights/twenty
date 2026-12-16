@@ -40,7 +40,7 @@ jobs:
           platforms: linux/amd64
           push: true
           # shortcut: upstream version is hardcoded, bump it whenever production is moved to a newer release
-          build-args: APP_VERSION=v2.70.0
+          build-args: APP_VERSION=v2.72.0
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha

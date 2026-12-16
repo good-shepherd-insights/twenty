@@ -66,6 +66,7 @@ export class AgentChatMemberMessageSenderService {
 
   async sendMemberMessage({
     actor,
+    callerAuthContext,
     target,
     message,
     addressing,
@@ -109,6 +110,7 @@ export class AgentChatMemberMessageSenderService {
       recipientWorkspaceMemberIds:
         addressing.initialRecipientWorkspaceMemberIds,
       channelId: target.channelId ?? undefined,
+      callerAuthContext,
       shouldApplyAssistantParticipation: false,
       shouldValidateRecipients,
       isReplyRequested: assistant.isReplyRequested,
@@ -133,16 +135,6 @@ export class AgentChatMemberMessageSenderService {
     const messageAddressing = { ...addressing };
 
     if (isDirectMessage) {
-      const isDirectMessageIdentityEnabled =
-        await this.featureFlagService.isFeatureEnabled(
-          FeatureFlagKey.IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED,
-          actor.workspaceId,
-        );
-
-      if (!isDirectMessageIdentityEnabled) {
-        return throwAgentChatThreadNotFound();
-      }
-
       if (
         !isAgentChatDirectMessageAddressedWithinPair({
           thread: writableThread,
@@ -177,6 +169,7 @@ export class AgentChatMemberMessageSenderService {
             ...threadAccess,
             thread: writableThread,
             channelId: target.channelId,
+            callerAuthContext,
           })
         : writableThread;
 
@@ -201,6 +194,10 @@ export class AgentChatMemberMessageSenderService {
       participation,
       isInboxEnabled,
       isDirectMessage,
+      addressedWorkspaceMemberIds: [
+        ...messageAddressing.mentionedWorkspaceMemberIds,
+        ...messageAddressing.initialRecipientWorkspaceMemberIds,
+      ],
       text: message.text,
     };
 

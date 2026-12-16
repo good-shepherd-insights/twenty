@@ -1,7 +1,7 @@
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 
 import { buildAgentChatThreadPrincipalObjectRecordsPermissions } from 'src/engine/permissions/agent-chat-thread-access/utils/build-agent-chat-thread-principal-object-records-permissions.util';
-import { type WorkspaceMemberIndividualRolePrincipal } from 'src/engine/permissions/workspace-member-individual-role/types/workspace-member-individual-role.type';
+import { type BaseAccessRolePrincipal } from 'src/engine/permissions/principal-base-access-role/types/principal-base-access-role.type';
 
 const { agentChatThread, agentChatThreadParticipant } = STANDARD_OBJECTS;
 
@@ -22,13 +22,14 @@ const PARTICIPANT =
   agentChatThreadParticipant.fields.workspaceMember.universalIdentifier;
 const CHANNEL = agentChatThread.fields.channelId.universalIdentifier;
 
-const findRules = (principal: WorkspaceMemberIndividualRolePrincipal) =>
+const findRules = (principal: BaseAccessRolePrincipal) =>
   buildAgentChatThreadPrincipalObjectRecordsPermissions({
     principal,
     agentChatChannelIdsByUserWorkspaceId: new Map([
       ['jony', ['sales', 'general']],
       ['tim', []],
     ]),
+    agentChatChannelIdsByApplicationId: new Map([['application', ['support']]]),
     allAgentChatChannelIds: ['general', 'sales', 'support'],
   }).flatMap(({ objectUniversalIdentifier, rowLevelRecordsPermissions }) =>
     (rowLevelRecordsPermissions ?? []).map(({ predicateGroups }) => {
@@ -56,7 +57,7 @@ const OWN_PARTICIPANT_RULE: ExpectedRule = [
 ];
 
 describe('buildAgentChatThreadPrincipalObjectRecordsPermissions', () => {
-  it.each<[string, WorkspaceMemberIndividualRolePrincipal, ExpectedRule[]]>([
+  it.each<[string, BaseAccessRolePrincipal, ExpectedRule[]]>([
     [
       'a member whose roles open channels',
       { type: 'userWorkspace', userWorkspaceId: 'jony' },
@@ -74,6 +75,22 @@ describe('buildAgentChatThreadPrincipalObjectRecordsPermissions', () => {
     [
       'a member whose roles do not grant AI',
       { type: 'userWorkspace', userWorkspaceId: 'phil' },
+      [],
+    ],
+    [
+      'an application whose role opens a channel',
+      {
+        type: 'application',
+        applicationId: 'application',
+      },
+      [[THREAD, CHANNEL, ['support']]],
+    ],
+    [
+      'an application whose role does not grant AI',
+      {
+        type: 'application',
+        applicationId: 'other-application',
+      },
       [],
     ],
     [
