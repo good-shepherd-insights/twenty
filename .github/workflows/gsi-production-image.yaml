@@ -1,18 +1,23 @@
-# Builds the Twenty image from the production branch and pushes it to GHCR.
+# Builds the Twenty image and pushes it to GHCR. production publishes the production tags;
+# release/vX.Y.Z publishes only the gsi-<APP_VERSION> tag, so a release can be tested before the switch.
 name: Production image
 
 on:
   push:
-    branches: [production]
+    branches: [production, 'release/v*']
   workflow_dispatch:
 
 concurrency:
-  group: production-image
+  group: production-image-${{ github.ref_name }}
   cancel-in-progress: true
 
 permissions:
   contents: read
   packages: write
+
+env:
+  # shortcut: upstream version is hardcoded, bump it whenever the branch is moved to a newer release
+  APP_VERSION: v2.74.0
 
 jobs:
   build:
@@ -30,8 +35,9 @@ jobs:
         with:
           images: ghcr.io/${{ github.repository_owner }}/twenty
           tags: |
-            type=raw,value=production
-            type=sha,prefix=production-
+            type=raw,value=production,enable=${{ github.ref_name == 'production' }}
+            type=sha,prefix=production-,enable=${{ github.ref_name == 'production' }}
+            type=raw,value=gsi-${{ env.APP_VERSION }},enable=${{ startsWith(github.ref_name, 'release/') }}
       - uses: docker/build-push-action@v7
         with:
           context: .
@@ -39,8 +45,7 @@ jobs:
           target: twenty
           platforms: linux/amd64
           push: true
-          # shortcut: upstream version is hardcoded, bump it whenever production is moved to a newer release
-          build-args: APP_VERSION=v2.72.0
+          build-args: APP_VERSION=${{ env.APP_VERSION }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
